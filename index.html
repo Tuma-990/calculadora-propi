@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Propinas</title>
+    <style>
+        /* --- ESTILOS (CSS) --- */
+        :root {
+            --primary-color: #00494d;
+            --secondary-color: #26c2ad;
+            --bg-color: #c5e4e7;
+            --white: #ffffff;
+            --text-dark: #5e7a7d;
+            --error: #e17052;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            width: 800px;
+            max-width: 90%;
+            overflow: hidden;
+        }
+
+        /* Columna Izquierda (Inputs) */
+        .input-section {
+            padding: 30px;
+            flex: 1;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dark);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 2px solid transparent;
+            background-color: #f4fafa;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        /* Botones de Propina */
+        .tip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tip-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .tip-btn:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        .tip-btn.active {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        /* Columna Derecha (Resultados) */
+        .result-section {
+            background-color: var(--primary-color);
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: var(--white);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-label span {
+            display: block;
+            font-size: 0.8rem;
+            color: #7f9c9f;
+        }
+
+        .result-amount {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: #9fe8df;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+            .tip-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Sección de Entradas -->
+        <div class="input-section">
+            <div class="input-group">
+                <label for="bill">Cuenta Total</label>
+                <div class="input-wrapper">
+                    <span class="icon">$</span>
+                    <input type="number" id="bill" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Selecciona Propina</label>
+                <div class="tip-grid" id="tip-container">
+                    <button class="tip-btn" data-value="0.05">5%</button>
+                    <button class="tip-btn active" data-value="0.10">10%</button>
+                    <button class="tip-btn" data-value="0.15">15%</button>
+                    <button class="tip-btn" data-value="0.25">25%</button>
+                    <button class="tip-btn" data-value="0.50">50%</button>
+                    <input type="number" id="custom-tip" placeholder="Otro" class="tip-btn" style="text-align: center; padding-left: 10px;">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="people">Número de Personas</label>
+                <div class="input-wrapper">
+                    <span class="icon">👤</span>
+                    <input type="number" id="people" placeholder="0" min="1">
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Resultados -->
+        <div class="result-section">
+            <div>
+                <div class="result-row">
+                    <div class="result-label">
+                        Propina <span>/ persona</span>
+                    </div>
+                    <div class="result-amount" id="tip-amount">$0.00</div>
+                </div>
+                <div class="result-row">
+                    <div class="result-label">
+                        Total <span>/ persona</span>
+                    </div>
+                    <div class="result-amount" id="total-amount">$0.00</div>
+                </div>
+            </div>
+            
+            <button class="reset-btn" id="reset-btn">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA (JAVASCRIPT) ---
+        
+        // Obtener elementos del DOM
+        const billInput = document.getElementById('bill');
+        const peopleInput = document.getElementById('people');
+        const tipButtons = document.querySelectorAll('.tip-btn[data-value]');
+        const customTipInput = document.getElementById('custom-tip');
+        const tipAmountDisplay = document.getElementById('tip-amount');
+        const totalAmountDisplay = document.getElementById('total-amount');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Estado de la aplicación
+        let bill = 0;
+        let tipPercentage = 0.10;
+        let people = 1;
+
+        // Función para calcular
+        function calculate() {
+            bill = parseFloat(billInput.value) || 0;
+            people = parseInt(peopleInput.value) || 1;
+
+            // Calcular valores
+            const tipAmount = (bill * tipPercentage) / people;
+            const totalPerPerson = (bill * (1 + tipPercentage)) / people;
+
+            // Actualizar el DOM
+            tipAmountDisplay.textContent = `$${tipAmount.toFixed(2)}`;
+            totalAmountDisplay.textContent = `$${totalPerPerson.toFixed(2)}`;
+        }
+
+        // Event Listeners para los botones de propina
+        tipButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Remover clase activa de todos
+                tipButtons.forEach(b => b.classList.remove('active'));
+                customTipInput.value = ''; // Limpiar input custom
+                
+                // Activar el clickeado
+                e.target.classList.add('active');
+                tipPercentage = parseFloat(e.target.getAttribute('data-value'));
+                
+                calculate();
+            });
+        });
+
+        // Event Listener para el input custom de propina
+        customTipInput.addEventListener('input', (e) => {
+            tipButtons.forEach(b => b.classList.remove('active'));
+            let val = parseFloat(e.target.value);
+            if (!val) val = 0;
+            tipPercentage = val / 100;
+            calculate();
+        });
+
+        // Event Listeners para inputs principales
+        billInput.addEventListener('input', calculate);
+        peopleInput.addEventListener('input', calculate);
+
+        // Botón Reiniciar
+        resetBtn.addEventListener('click', () => {
+            billInput.value = '';
+            peopleInput.value = '';
+            customTipInput.value = '';
+            tipButtons.forEach(b => b.classList.remove('active'));
+            // Volver al 10% por defecto
+            tipButtons[1].classList.add('active'); 
+            tipPercentage = 0.10;
+            
+            tipAmountDisplay.textContent = '$0.00';
+            totalAmountDisplay.textContent = '$0.00';
+        });
+    </script>
+</body>
+</html>
